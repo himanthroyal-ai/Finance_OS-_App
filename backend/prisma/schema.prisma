@@ -1,0 +1,129 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  name           String?
+  passwordHash   String?
+  googleId       String?      @unique
+  avatar         String?
+  role           Role         @default(USER)
+  riskProfile    RiskLevel    @default(MODERATE)
+  financialScore Int          @default(0)
+  onboardingDone Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  income         Income[]
+  expenses       Expense[]
+  loans          Loan[]
+  goals          Goal[]
+  investments    Investment[]
+  subscription   Subscription?
+  auditLogs      AuditLog[]
+}
+
+model Income {
+  id        String   @id @default(cuid())
+  userId    String
+  source    String
+  amount    Float
+  frequency String   @default("MONTHLY")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  userId    String
+  category  String
+  amount    Float
+  month     DateTime @default(now())
+  note      String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Loan {
+  id                String   @id @default(cuid())
+  userId            String
+  name              String
+  principal         Float
+  interestRate      Float
+  tenureMonths      Int
+  monthlyEmi        Float
+  paidMonths        Int      @default(0)
+  repaymentStrategy String   @default("AVALANCHE")
+  createdAt         DateTime @default(now())
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Goal {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  targetAmount Float
+  savedAmount  Float    @default(0)
+  targetDate   DateTime
+  category     String   @default("SAVINGS")
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Investment {
+  id         String   @id @default(cuid())
+  userId     String
+  type       String
+  name       String
+  amount     Float
+  returnRate Float    @default(12)
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  plan                 Plan      @default(FREE)
+  status               String    @default("active")
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum RiskLevel {
+  CONSERVATIVE
+  MODERATE
+  AGGRESSIVE
+}
+
+enum Plan {
+  FREE
+  MONTHLY
+  YEARLY
+}
