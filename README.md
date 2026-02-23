@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Finance Automation OS – India 🇮🇳
 
 An AI-powered personal finance management platform for Indian professionals aged 22-35.
@@ -74,3 +75,6 @@ Open http://localhost:3000
 See:
 - `backend/.env.example` — all backend vars
 - `frontend/.env.example` — frontend vars
+=======
+# Finance-OS-
+>>>>>>> e1b27ba1103bcb1983f916c2510321b6da7bf90f
