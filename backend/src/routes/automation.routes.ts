@@ -145,4 +145,24 @@ router.get('/snowball-vs-avalanche', async (req: AuthRequest, res: Response) => 
     res.json({ snowball: simulate(snowball, 'Snowball'), avalanche: simulate(avalanche, 'Avalanche') });
 });
 
+// GET /api/automation/salary-plan
+router.get('/salary-plan', async (req: AuthRequest, res: Response) => {
+    const userId = req.user!.id;
+    const salaryAmount = parseFloat(req.query.salaryAmount as string) || 0;
+    const [loans, expenses] = await Promise.all([
+        prisma.loan.findMany({ where: { userId } }),
+        prisma.expense.findMany({ where: { userId } }),
+    ]);
+    const emiTotal = loans.reduce((s, l) => s + l.monthlyEmi, 0);
+    const expenseTotal = expenses.reduce((s, e) => s + e.amount, 0);
+    const fixed = emiTotal + expenseTotal;
+    const remaining = Math.max(0, salaryAmount - fixed);
+    res.json({ salary: salaryAmount, allocations: { fixed: parseFloat(fixed.toFixed(2)), sip: parseFloat((remaining * 0.40).toFixed(2)), emergency: parseFloat((remaining * 0.20).toFixed(2)), goals: parseFloat((remaining * 0.25).toFixed(2)), buffer: parseFloat((remaining * 0.15).toFixed(2)) } });
+});
+
+// POST /api/automation/analyze-subscriptions
+router.post('/analyze-subscriptions', async (req: AuthRequest, res: Response) => {
+    res.json({ message: 'Upload bank statement CSV for real subscription analysis.', detectedLeaks: [], totalAnnualSavings: 0 });
+});
+
 export default router;

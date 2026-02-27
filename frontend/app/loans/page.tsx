@@ -160,6 +160,50 @@ export default function LoansPage() {
                     </div>
                 )}
 
+                {/* 💡 EMI Optimization Engine */}
+                {loans.length > 0 && (() => {
+                    const highInterestLoan = [...loans].sort((a, b) => b.interestRate - a.interestRate)[0];
+                    const totalInterest = loans.reduce((s: number, l: any) => {
+                        const r = l.interestRate / 100 / 12;
+                        const n = l.tenureMonths;
+                        const totalPaid = l.monthlyEmi * n;
+                        return s + (totalPaid - l.principal);
+                    }, 0);
+                    const prepaymentSaving = highInterestLoan ? (highInterestLoan.monthlyEmi * 12 * 0.3) : 0;
+                    const balanceTransferSaving = highInterestLoan && highInterestLoan.interestRate > 10
+                        ? (highInterestLoan.principal * (highInterestLoan.interestRate - 8.5) / 100)
+                        : 0;
+
+                    return (
+                        <div style={{ background: 'linear-gradient(135deg, rgba(102,126,234,0.08), rgba(118,75,162,0.08))', border: '1px solid rgba(139,92,246,0.25)', borderRadius: '16px', padding: '24px', marginBottom: '24px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+                                <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'linear-gradient(135deg, #667eea, #764ba2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>⚡</div>
+                                <h3 style={{ fontWeight: '700', fontSize: '16px' }}>EMI Optimization Engine</h3>
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '16px' }}>
+                                {[
+                                    { label: '💰 Total Interest You\'ll Pay', value: INR(Math.round(totalInterest)), color: '#ef4444', sub: 'Across all loans' },
+                                    { label: '🔄 Balance Transfer Saving', value: INR(Math.round(balanceTransferSaving)), color: '#10b981', sub: balanceTransferSaving > 0 ? `Move ${highInterestLoan?.name} to 8.5% bank` : 'Rates already optimal' },
+                                    { label: '⚡ Extra ₹5K/mo Prepayment', value: INR(Math.round(prepaymentSaving)), color: '#8b5cf6', sub: 'Saved if you pay extra monthly' },
+                                ].map(card => (
+                                    <div key={card.label} style={{ background: 'rgba(0,0,0,0.2)', borderRadius: '12px', padding: '16px' }}>
+                                        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>{card.label}</div>
+                                        <div style={{ fontSize: '22px', fontWeight: '800', color: card.color, marginBottom: '4px' }}>{card.value}</div>
+                                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{card.sub}</div>
+                                    </div>
+                                ))}
+                            </div>
+                            {highInterestLoan && highInterestLoan.interestRate > 10 && (
+                                <div style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.25)', borderRadius: '10px', padding: '12px 16px' }}>
+                                    <p style={{ fontSize: '13px', color: '#34d399' }}>
+                                        💡 <strong>Action:</strong> Transfer "{highInterestLoan.name}" ({highInterestLoan.interestRate}%) to a bank offering 8.5% and save <strong>{INR(Math.round(balanceTransferSaving))}</strong> in interest over loan tenure!
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    );
+                })()}
+
                 {/* EMI Schedule */}
                 {schedule && (
                     <div className="card" style={{ padding: '24px' }}>

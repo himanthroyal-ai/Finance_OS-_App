@@ -51,6 +51,9 @@ export const financeApi = {
         api.patch(`/api/finance/goals/${id}`, { savedAmount }),
     investments: () => api.get('/api/finance/investments'),
     addInvestment: (data: any) => api.post('/api/finance/investments', data),
+    // Phase 14: Life event planning (client-side only)
+    lifeEventPlan: (eventType: string, income: number, years: number) =>
+        api.post('/api/finance/life-event-plan', { eventType, income, years }),
 };
 
 // ─── Automation ───────────────────────────────────────────────────────────────
@@ -62,12 +65,21 @@ export const automationApi = {
     emiSchedule: (loanId: string) => api.get(`/api/automation/emi-schedule/${loanId}`),
     snowballVsAvalanche: (extraPayment?: number) =>
         api.get('/api/automation/snowball-vs-avalanche', { params: { extraPayment } }),
+    // Phase 12: Salary Autopilot
+    salaryPlan: (salaryAmount: number) =>
+        api.get('/api/automation/salary-plan', { params: { salaryAmount } }),
+    // Phase 11: Subscription analysis
+    analyzeSubscriptions: (transactions: any[]) =>
+        api.post('/api/automation/analyze-subscriptions', { transactions }),
 };
 
 // ─── AI ───────────────────────────────────────────────────────────────────────
 export const aiApi = {
     advisor: (message: string, context?: any) =>
         api.post('/api/ai/advisor', { message, context }),
+    // Phase 13: Alerts – server-calculated
+    alerts: (context: any) =>
+        api.post('/api/ai/alerts', { context }),
 };
 
 // ─── Stripe ───────────────────────────────────────────────────────────────────

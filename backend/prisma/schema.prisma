@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -15,8 +15,8 @@ model User {
   passwordHash   String?
   googleId       String?      @unique
   avatar         String?
-  role           Role         @default(USER)
-  riskProfile    RiskLevel    @default(MODERATE)
+  role           String       @default("USER")
+  riskProfile    String       @default("MODERATE")
   financialScore Int          @default(0)
   onboardingDone Boolean      @default(false)
   createdAt      DateTime     @default(now())
@@ -94,7 +94,7 @@ model Subscription {
   userId               String    @unique
   stripeCustomerId     String?
   stripeSubscriptionId String?
-  plan                 Plan      @default(FREE)
+  plan                 String    @default("FREE")
   status               String    @default("active")
   currentPeriodEnd     DateTime?
   createdAt            DateTime  @default(now())
@@ -109,21 +109,4 @@ model AuditLog {
   details   String?
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-enum Role {
-  USER
-  ADMIN
-}
-
-enum RiskLevel {
-  CONSERVATIVE
-  MODERATE
-  AGGRESSIVE
-}
-
-enum Plan {
-  FREE
-  MONTHLY
-  YEARLY
 }
